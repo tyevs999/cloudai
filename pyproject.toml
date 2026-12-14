@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloudai"
+version = "0.1.0"
+description = "A free cloud AI CLI supporting Groq and Gemini"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.1",
+    "openai>=1.30",
+    "google-genai>=1.0",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+]
+
+[project.scripts]
+cloudai = "cloudai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cloudai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
