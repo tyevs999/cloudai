@@ -105,7 +105,16 @@ def load_session(name: str, base: Path | None = None) -> Session:
         raise FileNotFoundError(f"Session '{name}' not found.")
     with path.open("r") as fh:
         data = json.load(fh)
-    return Session(**data)  # type: ignore[misc]
+    # Keep only known fields to tolerate extra keys in hand-edited or future files.
+    known = {"name", "provider", "model", "system_prompt", "messages"}
+    filtered = {k: v for k, v in data.items() if k in known}
+    # Fill required fields with safe defaults if missing.
+    filtered.setdefault("name", name)
+    filtered.setdefault("provider", "groq")
+    filtered.setdefault("model", "llama3-8b-8192")
+    filtered.setdefault("system_prompt", "")
+    filtered.setdefault("messages", [])
+    return Session(**filtered)  # type: ignore[misc]
 
 
 def save_session(session: Session, base: Path | None = None) -> None:

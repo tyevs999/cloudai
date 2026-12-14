@@ -122,7 +122,7 @@ def run_repl(
                 console.print("[yellow]Usage: /save <name>[/yellow]")
             else:
                 try:
-                    # Try to create; if exists, overwrite via save_session
+                    # Build the saved session under the new name.
                     try:
                         new_s = create_session(
                             rest,
@@ -133,17 +133,15 @@ def run_repl(
                         )
                     except FileExistsError:
                         new_s = load_session(rest, base=sessions_base)
-                        new_s["messages"] = session["messages"]
-                        new_s["system_prompt"] = session["system_prompt"]
 
                     new_s["messages"] = list(session["messages"])
+                    new_s["system_prompt"] = session["system_prompt"]
                     save_session(new_s, base=sessions_base)
-                    # Update current session's name
-                    session["name"] = rest
-                    save_session(session, base=sessions_base)
                     console.print(f"[dim]Saved as '[cyan]{rest}[/cyan]'.[/dim]")
                 except ValueError as e:
-                    console.print(f"[red]{e}[/red]")
+                    console.print(f"[red]Invalid name: {e}[/red]")
+                except Exception as e:
+                    console.print(f"[red]Save failed: {escape(str(e))}[/red]")
 
         elif cmd == "/load":
             if not rest:
